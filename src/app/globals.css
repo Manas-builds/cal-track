@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/*
+  Calorie Tracker design system · Midnight Lime (default) + glass surfaces.
+  Token names match the design system's tokens.css so palettes can be swapped
+  by changing the values under :root / [data-theme].
+*/
+:root,
+[data-theme="midnight"] {
+  --bg: #0a0b0a;
+  --surface: #151715;
+  --surface-sunken: #232623;
+  --border: rgba(255, 255, 255, 0.09);
+  --ink: #f4f6f1;
+  --ink-muted: #9a9f97;
+  --on-brand: #0a0b0a;
+  --brand: #c6f04e;
+  --brand-strong: #d6f57d;
+  --brand-soft: #1f2a10;
+  --accent: #ffd166;
+  --status-under: #c6f04e;
+  --status-near: #ff9f43;
+  --status-over: #ff6b7f;
+  --status-over-soft: #3a1a21;
+  --macro-protein: #9be15d;
+  --macro-carbs: #5ec8d4;
+  --macro-fat: #f0d9b5;
+  --glass-fill: rgba(255, 255, 255, 0.04);
+  --glass-fill-strong: rgba(20, 22, 20, 0.72);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --brand-tint: rgba(198, 240, 78, 0.07);
+  --brand-tint-border: rgba(198, 240, 78, 0.28);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 28px rgba(198, 240, 78, 0.35);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-line: var(--border);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-on-brand: var(--on-brand);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-under: var(--status-under);
+  --color-near: var(--status-near);
+  --color-over: var(--status-over);
+  --color-over-soft: var(--status-over-soft);
+  --color-protein: var(--macro-protein);
+  --color-carbs: var(--macro-carbs);
+  --color-fat: var(--macro-fat);
+  --color-tint: var(--brand-tint);
+  --color-tint-line: var(--brand-tint-border);
+
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+
+  --shadow-glass: var(--shadow-glass);
+  --shadow-glow: var(--shadow-glow);
+}
+
+/* Frosted card: macro tiles, lists, tab bar. Falls back to a solid surface. */
+@utility glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-glass);
+  @supports (backdrop-filter: blur(1px)) {
+    background: var(--glass-fill);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+}
+
+/* Denser glass for things over photos/camera, sheets and the tab bar. */
+@utility glass-strong {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  @supports (backdrop-filter: blur(1px)) {
+    background: var(--glass-fill-strong);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+  }
+}
+
+/* Brand-tinted glass: insight card, selected chips. */
+@utility glass-tint {
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-tint-border);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  min-height: 100dvh;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  background-image:
+    radial-gradient(320px 280px at 92% -4%, var(--brand-tint-border), transparent 70%),
+    radial-gradient(360px 360px at -10% 48%, var(--brand-tint), transparent 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
