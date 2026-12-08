@@ -21,8 +21,8 @@ interface Item {
 
 /**
  * Voice / text / photo logging:
- * hold the mic to talk (Web Speech API), "Calculate with AI" (Gemini via /api/ai/macros),
- * or "Scan" a barcode (Open Food Facts) / nutrition label (Gemini vision).
+ * hold the mic to talk (Web Speech API), "Calculate with AI" (OpenAI via /api/ai/macros),
+ * or "Scan" a barcode (Open Food Facts) / nutrition label (OpenAI vision).
  * Results are always reviewed before they're added.
  */
 export function AiLogger({ date, meal, kcalTarget, proteinTarget }: { date: string; meal: Meal; kcalTarget: number; proteinTarget: number }) {

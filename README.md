@@ -1,12 +1,12 @@
 # Cut Tracker
 
-A mobile-first PWA for tracking calories and protein on a vegetarian fat-loss recomp. Built with Next.js 16 (App Router), Tailwind CSS 4, Supabase (Google sign-in + Postgres), Dexie (offline IndexedDB) and the Gemini API.
+A mobile-first PWA for tracking calories and protein on a vegetarian fat-loss recomp. Built with Next.js 16 (App Router), Tailwind CSS 4, Supabase (Google sign-in + Postgres), Dexie (offline IndexedDB) and the OpenAI API.
 
 ## Features
 
 - **Onboarding:** baseline (sex, age, height, weight, optional body fat and waist), activity, goal and pace. It calculates BMR (Katch-McArdle with body fat, otherwise Mifflin-St Jeor), TDEE, a calorie target, macros and a goal date. You can scan an InBody or smart-scale report to fill in body fat.
 - **Today:** a calorie ring coloured by status (on track / nearly there / over), macro tiles and a rule-based protein insight.
-  - Log food by **hold-to-talk voice** (Web Speech API), **AI estimate** (Gemini), **barcode** (Open Food Facts) or a **nutrition-label photo** (Gemini vision).
+  - Log food by **hold-to-talk voice** (Web Speech API), **AI estimate** (OpenAI), **barcode** (Open Food Facts) or a **nutrition-label photo** (OpenAI vision).
   - Quick add from the built-in Indian vegetarian library or your **History** of everything you've logged, with a servings multiplier.
   - Custom foods, a meal log with delete, and daily weight, waist and steps.
 - **Progress:** week/month calorie bars against target, protein line, weight and waist trend, average intake, protein days hit and projected fat change.
@@ -36,11 +36,11 @@ Open http://localhost:3000. With no Supabase keys the app runs in **demo mode**:
    - Redirect URLs: `http://localhost:3000/auth/callback`, `https://<your-domain>/auth/callback`
 6. Optional: add the **secret key** (`sb_secret_…`) as `SUPABASE_SECRET_KEY` to enable **Delete account**. Keep it server-side only. The JWKS URL isn't needed: the app checks sessions through Supabase Auth.
 
-## Set up Gemini (free tier)
+## Set up OpenAI
 
-Create an API key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY`. The key is only used in server route handlers (`/api/ai/*`) and never reaches the browser.
+Create an API key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys) and set `OPENAI_API_KEY`. The account needs billing enabled. The key is only used in server route handlers (`/api/ai/*`) and never reaches the browser.
 
-- The default model is `gemini-3.5-flash`. Override it with `GEMINI_MODEL`.
+- The default model is `gpt-5-mini` (vision + structured outputs). Override it with `OPENAI_MODEL`.
 - Requests are limited per user to 10 a minute and 60 a day (`src/lib/rate-limit.ts`). The limiter is in memory, so swap it for Redis/Upstash when you run more than one instance.
 
 ## Testing the PWA
@@ -53,7 +53,7 @@ npm run build && npm start
 
 - Install prompts and the camera and microphone need HTTPS on a phone. Use `next dev --experimental-https`, a tunnel such as ngrok or Cloudflare Tunnel, or deploy.
 - Voice input uses the browser's speech recognition: Chrome and Edge on Android and desktop, and Safari on iOS 14.5 and later.
-- Barcode detection uses `BarcodeDetector`, available in Chrome on Android. Elsewhere, scanning falls back to reading the label with Gemini.
+- Barcode detection uses `BarcodeDetector`, available in Chrome on Android. Elsewhere, scanning falls back to reading the label with OpenAI.
 
 ## Deploy
 
@@ -67,7 +67,7 @@ src/
     (app)/today|progress|history|you   tabbed screens (floating glass tab bar)
     onboarding/  login/  offline/
     auth/callback/route.ts             Supabase OAuth code exchange
-    api/ai/macros|label|report         Gemini routes (text, label photo, body report)
+    api/ai/macros|label|report         OpenAI routes (text, label photo, body report)
     api/barcode/[ean]                  Open Food Facts lookup
     api/account                        delete account
     manifest.ts  globals.css (design tokens + glass utilities)
@@ -78,7 +78,7 @@ src/
     sync.ts      offline-first push/pull with Supabase (tombstones, dirty flags)
     nutrition.ts BMR / TDEE / plan maths
     foods.ts     built-in food library
-    gemini.ts    prompts + structured JSON output
+    openai.ts    prompts + structured JSON output
   proxy.ts       session refresh + auth redirect (Next 16 "proxy", formerly middleware)
 public/sw.js     service worker
 supabase/migrations/0001_init.sql

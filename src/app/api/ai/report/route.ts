@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { geminiConfigured, readBodyReport } from "@/lib/gemini";
+import { aiConfigured, readBodyReport } from "@/lib/openai";
 import { rateLimit } from "@/lib/rate-limit";
 import { requireUserId } from "@/lib/supabase/server";
 
@@ -7,7 +7,7 @@ import { requireUserId } from "@/lib/supabase/server";
 export async function POST(request: NextRequest) {
   const userId = await requireUserId();
   if (!userId) return NextResponse.json({ error: "Sign in to use AI." }, { status: 401 });
-  if (!geminiConfigured) return NextResponse.json({ error: "AI isn't set up: add GEMINI_API_KEY." }, { status: 503 });
+  if (!aiConfigured) return NextResponse.json({ error: "AI isn't set up: add OPENAI_API_KEY." }, { status: 503 });
   const limited = rateLimit(userId);
   if (limited) return NextResponse.json({ error: limited }, { status: 429 });
 
