@@ -84,15 +84,34 @@ export function useSpeech(onText: (finalText: string, interim: string) => void) 
     rec.lang = "en-IN";
     rec.interimResults = true;
     rec.continuous = true;
-    let finals = "";
-    rec.onresult = (e) => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) finals += r[0].transcript;
-        else interim += r[0].transcript;
+    // Rebuild from the full result list on every event instead of accumulating with
+    // resultIndex: Chrome (esp. Android, continuous mode) re-delivers results and often
+    // makes each result the cumulative phrase so far ("two", "two rotis", ...), which
+    // produced repeated/garbled text. Collapse segments that repeat or extend the previous one.
+    const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+    const merge = (segs: string[], t: string) => {
+      const cur = t.trim();
+      if (!cur) return;
+      const prev = segs[segs.length - 1];
+      if (prev !== undefined) {
+        const a = norm(prev), b = norm(cur);
+        if (b.startsWith(a)) return void (segs[segs.length - 1] = cur); // extends previous
+        if (a.startsWith(b)) return; // stale/shorter repeat
       }
-      cb.current(finals.trim(), interim.trim());
+      segs.push(cur);
+    };
+    rec.onresult = (e) => {
+      const finals: string[] = [];
+      const interims: string[] = [];
+      for (let i = 0; i < e.results.length; i++) {
+        const r = e.results[i];
+        merge(r.isFinal ? finals : interims, r[0].transcript);
+      }
+      let interim = interims.join(" ");
+      const f = finals.join(" ");
+      // Android may also echo the final text at the start of the interim.
+      if (f && norm(interim).startsWith(norm(f))) interim = interim.trim().split(/\s+/).slice(f.split(/\s+/).length).join(" ");
+      cb.current(f, interim);
     };
     rec.onerror = (e) => setError(e.error === "not-allowed" ? "Microphone access was blocked. You can still type." : null);
     rec.onend = () => {
