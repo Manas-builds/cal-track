@@ -103,10 +103,54 @@ export const DEFAULT_PROFILE: Profile = {
   dirty: 0,
 };
 
-export const newId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (s: string) => UUID_RE.test(s);
+
+/** Formats 16 bytes as an RFC 4122 v4 UUID. */
+function toUuid(b: Uint8Array): string {
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** Always a UUID (Supabase log_entries.id is uuid). randomUUID needs a secure context, so fall back. */
+export const newId = () => {
+  const c = typeof crypto !== "undefined" ? (crypto as Partial<Crypto>) : undefined;
+  if (c?.randomUUID) return c.randomUUID();
+  const b = new Uint8Array(16);
+  if (c?.getRandomValues) c.getRandomValues(b);
+  else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  return toUuid(b);
+};
+
+/**
+ * Maps a non-UUID id (e.g. the old Cut Tracker prototype's "mx96x35m8sq23") to a stable UUID,
+ * so re-importing the same backup still de-duplicates. UUIDs pass through unchanged.
+ */
+export function toEntryId(id: string): string {
+  if (isUuid(id)) return id.toLowerCase();
+  // cyrb128: four 32-bit hashes of the old id = 128 bits.
+  let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+  const s = `cut-tracker:${id}`;
+  for (let i = 0; i < s.length; i++) {
+    const k = s.charCodeAt(i);
+    h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+    h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+    h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+    h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+  }
+  h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+  h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+  h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+  h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+  const out = new Uint8Array(16);
+  new DataView(out.buffer).setUint32(0, (h1 ^ h2 ^ h3 ^ h4) >>> 0);
+  new DataView(out.buffer).setUint32(4, (h2 ^ h1) >>> 0);
+  new DataView(out.buffer).setUint32(8, (h3 ^ h1) >>> 0);
+  new DataView(out.buffer).setUint32(12, (h4 ^ h1) >>> 0);
+  return toUuid(out);
+}
 
 export const historyKey = (name: string, portion = "") =>
   `${name}|${portion}`.toLowerCase().replace(/\s+/g, " ").trim();

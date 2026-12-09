@@ -1,6 +1,6 @@
 "use client";
 
-import { db, type DayStats, type HistoryFood, type LogEntry, type Profile } from "./db";
+import { db, isUuid, toEntryId, type DayStats, type HistoryFood, type LogEntry, type Profile } from "./db";
 import { getSupabase } from "./supabase/client";
 
 /*
@@ -64,8 +64,25 @@ export async function syncNow(): Promise<void> {
   return running;
 }
 
+/**
+ * Older imports (Cut Tracker v1 backups) stored ids like "mx96x35m8sq23", which the uuid
+ * column rejects and which blocked every push. Re-key them to the same stable UUID import now uses.
+ */
+async function repairEntryIds() {
+  const bad = await db.entries.filter((e) => !isUuid(e.id)).toArray();
+  if (!bad.length) return;
+  await db.transaction("rw", db.entries, async () => {
+    for (const e of bad) {
+      const id = toEntryId(e.id);
+      await db.entries.delete(e.id);
+      if (!(await db.entries.get(id))) await db.entries.put({ ...e, id, updatedAt: Date.now(), dirty: 1 });
+    }
+  });
+}
+
 async function push(uid: string) {
   const supabase = getSupabase()!;
+  await repairEntryIds();
 
   const entries = await db.entries.where("dirty").equals(1).toArray();
   if (entries.length) {

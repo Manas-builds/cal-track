@@ -6,6 +6,7 @@ import {
   DEFAULT_PROFILE,
   historyKey,
   newId,
+  toEntryId,
   type DayStats,
   type EntrySource,
   type HistoryFood,
@@ -204,7 +205,8 @@ export async function importBackup(text: string): Promise<{ entries: number; day
       for (const x of items) {
         const meal = String(x.meal ?? "").toLowerCase() as Meal;
         incomingEntries.push({
-          id: String(x.id ?? newId()),
+          // v1 ids aren't UUIDs; Supabase needs one. Mapping is stable so re-imports de-dupe.
+          id: x.id ? toEntryId(String(x.id)) : newId(),
           date,
           meal: meals.includes(meal) ? meal : "snacks",
           name: String(x.name ?? "Food").slice(0, 120),
@@ -215,12 +217,12 @@ export async function importBackup(text: string): Promise<{ entries: number; day
           carbs: num(x.c),
           fat: num(x.f),
           source: "custom",
-          createdAt: now,
+          createdAt: now + incomingEntries.length, // keep the backup's order within a day
           updatedAt: now,
           dirty: 1,
         });
       }
-      incomingStats.push({ date, weightKg: num(d.weight), waistCm: num(d.waist), steps: num(d.steps), updatedAt: now, dirty: 1 });
+      incomingStats.push({ date, weightKg: num(d.weight), waistCm: num(d.waist), steps: num(d.steps) != null ? Math.round(num(d.steps)!) : null, updatedAt: now, dirty: 1 });
     }
     if (b.settings) {
       await saveProfile({
@@ -230,7 +232,20 @@ export async function importBackup(text: string): Promise<{ entries: number; day
       });
     }
   } else {
-    for (const e of (b.entries ?? []) as LogEntry[]) incomingEntries.push({ ...e, dirty: 1, updatedAt: now });
+    for (const e of (b.entries ?? []) as LogEntry[]) {
+      if (!e?.date || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) continue;
+      incomingEntries.push({
+        ...e,
+        id: e.id ? toEntryId(String(e.id)) : newId(),
+        meal: meals.includes(e.meal) ? e.meal : "snacks",
+        name: String(e.name ?? "Food").slice(0, 120),
+        portion: String(e.portion ?? "").slice(0, 80),
+        kcal: Math.max(0, num(e.kcal) ?? 0),
+        protein: Math.max(0, num(e.protein) ?? 0),
+        dirty: 1,
+        updatedAt: now,
+      });
+    }
     for (const s of (b.dayStats ?? []) as DayStats[]) incomingStats.push({ ...s, dirty: 1, updatedAt: now });
     if (b.profile) await saveProfile({ ...b.profile, id: undefined });
   }
