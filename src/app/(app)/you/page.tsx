@@ -1,5 +1,6 @@
 "use client";
 
+import { PacmanLoader } from "@/components/ui/PacmanLoader";
 import Link from "next/link";
 import { SectionTitle } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
@@ -10,7 +11,7 @@ import { activityLabel } from "@/lib/nutrition";
 
 export default function YouPage() {
   const profile = useProfile();
-  if (!profile) return <p className="pt-10 text-center text-sm text-muted">Loading…</p>;
+  if (!profile) return <PacmanLoader />;
   const b = profile.baseline;
   const a = profile.activity;
   const rows: [string, string][] = [

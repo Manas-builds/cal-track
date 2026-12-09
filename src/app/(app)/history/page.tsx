@@ -8,6 +8,7 @@ import { addEntry, useDayStats, useEntries, useEntriesBetween, useHistory, usePr
 import { MEAL_LABEL, type LogEntry } from "@/lib/db";
 import { defaultMeal, useClientValue, useToday } from "@/lib/hooks";
 import { calorieStatus, fmt, fromISODate, shiftDate } from "@/lib/nutrition";
+import { PacmanLoader } from "@/components/ui/PacmanLoader";
 
 export default function HistoryPage() {
   const today = useToday();
@@ -34,7 +35,7 @@ export default function HistoryPage() {
     return m;
   }, [range]);
 
-  if (!today || !selected || !profile || !dayEntries) return <p className="pt-10 text-center text-sm text-muted">Loading…</p>;
+  if (!today || !selected || !profile || !dayEntries) return <PacmanLoader/>
 
   const dot = (d: string) => {
     const es = byDay.get(d);

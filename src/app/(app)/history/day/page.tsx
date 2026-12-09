@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useEntries, useProfile } from "@/lib/data";
 import { useClientValue, useToday } from "@/lib/hooks";
 import { fromISODate } from "@/lib/nutrition";
+import { PacmanLoader } from "@/components/ui/PacmanLoader";
 
 /** Edit a past day from History: add food, fix or remove entries, update body stats. */
 export default function HistoryDayPage() {
@@ -26,7 +27,7 @@ export default function HistoryDayPage() {
       </div>
     );
   }
-  if (!date || !profile || !entries) return <p className="pt-10 text-center text-sm text-muted">Loading…</p>;
+  if (!date || !profile || !entries) return <PacmanLoader/>
 
   const d = fromISODate(date);
 

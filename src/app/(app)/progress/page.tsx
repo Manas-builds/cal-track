@@ -1,5 +1,6 @@
 "use client";
 
+import { PacmanLoader } from "@/components/ui/PacmanLoader";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CalorieBars, LineChart, type DayPoint } from "@/components/progress/Charts";
@@ -55,7 +56,7 @@ export default function ProgressPage() {
     };
   }, [stats]);
 
-  if (!view || !profile) return <p className="pt-10 text-center text-sm text-muted">Loading…</p>;
+  if (!view || !profile) return <PacmanLoader />;
 
   return (
     <div className="flex flex-col gap-6">

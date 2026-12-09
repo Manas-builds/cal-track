@@ -1,5 +1,6 @@
 "use client";
 
+import { PacmanLoader } from "@/components/ui/PacmanLoader";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -29,7 +30,7 @@ const num = (s: string) => (s.trim() === "" || !isFinite(Number(s)) ? null : Num
 
 export function Onboarding() {
   const profile = useProfile();
-  if (!profile) return <p className="pt-16 text-center text-sm text-muted">Loading…</p>;
+  if (!profile) return <PacmanLoader />;
   return <OnboardingForm profile={profile} />;
 }
 

@@ -3,6 +3,7 @@
 import { DayLogger } from "@/components/today/DayLogger";
 import { InsightCard } from "@/components/today/InsightCard";
 import { SummaryCard, totals } from "@/components/today/SummaryCard";
+import { PacmanLoader } from "@/components/ui/PacmanLoader";
 import { useEntries, useProfile } from "@/lib/data";
 import { useToday } from "@/lib/hooks";
 import { fromISODate } from "@/lib/nutrition";
@@ -12,7 +13,7 @@ export default function TodayPage() {
   const profile = useProfile();
   const entries = useEntries(today);
 
-  if (!today || !profile || !entries) return <p className="pt-10 text-center text-sm text-muted">Loading…</p>;
+  if (!today || !profile || !entries) return <PacmanLoader/>
 
   // Clock reads happen only after mount (today is "" while prerendering).
   const t = totals(entries);

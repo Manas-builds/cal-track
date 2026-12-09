@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { PacmanLoader } from "@/components/ui/PacmanLoader";
 import { useProfile } from "@/lib/data";
 
 /** Sends new users to onboarding and everyone else to Today. */
@@ -13,7 +14,7 @@ export default function Home() {
   }, [profile, router]);
   return (
     <main className="flex min-h-dvh items-center justify-center">
-      <span className="text-muted text-sm">Loading…</span>
+      <PacmanLoader />
     </main>
   );
 }
