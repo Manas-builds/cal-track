@@ -1,10 +1,10 @@
 /* Cut Tracker service worker: offline app shell + static asset cache.
    Data lives in IndexedDB on the device, so pages work offline once loaded. */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
-const PRECACHE = ["/offline", "/today", "/progress", "/history", "/you", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = ["/offline", "/today", "/progress", "/history", "/history/day", "/you", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

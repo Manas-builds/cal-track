@@ -107,6 +107,21 @@ export async function addEntry(
   scheduleSync();
 }
 
+export type EntryPatch = Partial<Pick<LogEntry, "name" | "portion" | "meal" | "kcal" | "protein" | "carbs" | "fat">>;
+
+/** Edit a logged entry in place (values are the final, already-multiplied amounts). */
+export async function updateEntry(id: string, patch: EntryPatch): Promise<void> {
+  const clean: EntryPatch = { ...patch };
+  if (clean.name != null) clean.name = clean.name.trim().slice(0, 120) || "Food";
+  if (clean.portion != null) clean.portion = clean.portion.slice(0, 80);
+  if (clean.kcal != null) clean.kcal = Math.max(0, Math.round(clean.kcal));
+  if (clean.protein != null) clean.protein = Math.max(0, Math.round(clean.protein * 10) / 10);
+  if (clean.carbs != null) clean.carbs = Math.max(0, Math.round(clean.carbs));
+  if (clean.fat != null) clean.fat = Math.max(0, Math.round(clean.fat));
+  await db.entries.update(id, { ...clean, updatedAt: Date.now(), dirty: 1 });
+  scheduleSync();
+}
+
 export async function deleteEntry(id: string): Promise<void> {
   const now = Date.now();
   await db.entries.update(id, { deletedAt: now, updatedAt: now, dirty: 1 });

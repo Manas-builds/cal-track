@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { totals } from "@/components/today/SummaryCard";
@@ -137,7 +138,7 @@ export default function HistoryPage() {
               <Mini label="Weight" value={stats?.weightKg ? `${stats.weightKg} kg` : "—"} />
             </div>
             {dayEntries.length === 0 ? (
-              <p className="text-sm text-muted">Nothing logged this day.</p>
+              <p className="text-sm text-muted">Nothing logged this day yet.</p>
             ) : (
               <div>
                 {dayEntries.map((e, i) => (
@@ -158,6 +159,10 @@ export default function HistoryPage() {
                 {[stats.waistCm && `Waist ${stats.waistCm} cm`, stats.steps && `${fmt(stats.steps)} steps`].filter(Boolean).join(" · ")}
               </div>
             )}
+            <Link href={selected === today ? "/today" : `/history/day?date=${selected}`} className="glass-tint flex h-11 items-center justify-center gap-2 rounded-full text-sm font-bold text-brand">
+              <Icon name={dayEntries.length ? "chevron" : "plus"} size={16} strokeWidth={2.4} />
+              {dayEntries.length ? "Edit this day" : "Log food for this day"}
+            </Link>
           </section>
 
           {earlier.length > 0 && (
@@ -165,14 +170,14 @@ export default function HistoryPage() {
               {earlier.map((d, i) => {
                 const tt = totals(byDay.get(d));
                 return (
-                  <button key={d} type="button" onClick={() => setSelected(d)} className={`flex w-full items-center gap-3 py-3.5 text-left ${i < earlier.length - 1 ? "border-b border-line" : ""}`}>
+                  <Link key={d} href={`/history/day?date=${d}`} className={`flex w-full items-center gap-3 py-3.5 text-left ${i < earlier.length - 1 ? "border-b border-line" : ""}`}>
                     <i className="size-2 flex-none rounded-full" style={{ background: dot(d) }} />
                     <span className="flex-1 text-[15px] font-semibold">{fromISODate(d).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" })}</span>
                     <span className="whitespace-nowrap text-[13px] text-muted">
                       {fmt(tt.kcal)} kcal · {Math.round(tt.protein)} g
                     </span>
                     <Icon name="chevron" size={16} className="text-muted" />
-                  </button>
+                  </Link>
                 );
               })}
             </div>
